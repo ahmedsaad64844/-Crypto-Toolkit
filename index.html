@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Crypto Toolkit</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- CryptoJS CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+  <!-- JSEncrypt for RSA -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jsencrypt/3.3.2/jsencrypt.min.js"></script>
+</head>
+<body>
+
+  <header>
+    <h1>🔐 Crypto Toolkit</h1>
+    <p>Encrypt, Decrypt, Encode, Decode & Hash your text</p>
+  </header>
+
+  <!-- TAB NAVIGATION -->
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="showTab('symmetric')">🔑 Symmetric</button>
+    <button class="tab-btn" onclick="showTab('asymmetric')">🗝️ Asymmetric (RSA)</button>
+    <button class="tab-btn" onclick="showTab('encoding')">📝 Encoding</button>
+    <button class="tab-btn" onclick="showTab('hashing')">🔒 Hashing</button>
+  </nav>
+
+  <main>
+
+    <!-- ======================== -->
+    <!--   SYMMETRIC ENCRYPTION   -->
+    <!-- ======================== -->
+    <section id="symmetric" class="tab-content active">
+      <div class="card">
+        <h2>🔑 Symmetric Encryption / Decryption</h2>
+        <p class="description">
+          Symmetric encryption uses the <strong>same key</strong> for both encryption and decryption.
+        </p>
+
+        <div class="form-group">
+          <label>Algorithm:</label>
+          <select id="sym-algo">
+            <option value="AES">AES (Advanced Encryption Standard)</option>
+            <option value="DES">DES (Data Encryption Standard)</option>
+            <option value="3DES">3DES (Triple DES)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Secret Key:</label>
+          <div class="input-row">
+            <input type="text" id="sym-key" placeholder="Enter secret key..." />
+            <button class="btn-secondary" onclick="generateSymKey()">Generate Key</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Input Text:</label>
+          <textarea id="sym-input" placeholder="Enter text to encrypt or decrypt..."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-encrypt" onclick="symmetricEncrypt()">🔒 Encrypt</button>
+          <button class="btn-decrypt" onclick="symmetricDecrypt()">🔓 Decrypt</button>
+          <button class="btn-clear" onclick="clearSection('sym')">✖ Clear</button>
+        </div>
+
+        <div class="form-group">
+          <label>Output:</label>
+          <textarea id="sym-output" readonly placeholder="Result will appear here..."></textarea>
+          <button class="btn-copy" onclick="copyOutput('sym-output')">📋 Copy Output</button>
+        </div>
+
+        <div id="sym-status" class="status"></div>
+      </div>
+    </section>
+
+    <!-- ======================== -->
+    <!--   ASYMMETRIC (RSA)       -->
+    <!-- ======================== -->
+    <section id="asymmetric" class="tab-content">
+      <div class="card">
+        <h2>🗝️ RSA Asymmetric Encryption / Decryption</h2>
+        <p class="description">
+          RSA uses a <strong>public key</strong> to encrypt and a <strong>private key</strong> to decrypt.
+        </p>
+
+        <div class="form-group">
+          <label>Key Size:</label>
+          <select id="rsa-keysize">
+            <option value="512">512 bits (Fast, Less Secure)</option>
+            <option value="1024" selected>1024 bits (Balanced)</option>
+            <option value="2048">2048 bits (Secure, Slower)</option>
+          </select>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-encrypt" onclick="generateRSAKeys()">⚙️ Generate RSA Key Pair</button>
+        </div>
+
+        <div id="rsa-key-loading" class="loading hidden">⏳ Generating keys, please wait...</div>
+
+        <div class="form-group">
+          <label>Public Key:</label>
+          <textarea id="rsa-public" placeholder="Public key will appear here..." rows="5"></textarea>
+          <button class="btn-copy" onclick="copyOutput('rsa-public')">📋 Copy</button>
+        </div>
+
+        <div class="form-group">
+          <label>Private Key:</label>
+          <textarea id="rsa-private" placeholder="Private key will appear here..." rows="5"></textarea>
+          <button class="btn-copy" onclick="copyOutput('rsa-private')">📋 Copy</button>
+        </div>
+
+        <hr/>
+
+        <div class="form-group">
+          <label>Input Text:</label>
+          <textarea id="rsa-input" placeholder="Enter text to encrypt or decrypt..."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-encrypt" onclick="rsaEncrypt()">🔒 Encrypt (Public Key)</button>
+          <button class="btn-decrypt" onclick="rsaDecrypt()">🔓 Decrypt (Private Key)</button>
+          <button class="btn-clear" onclick="clearSection('rsa')">✖ Clear</button>
+        </div>
+
+        <div class="form-group">
+          <label>Output:</label>
+          <textarea id="rsa-output" readonly placeholder="Result will appear here..."></textarea>
+          <button class="btn-copy" onclick="copyOutput('rsa-output')">📋 Copy Output</button>
+        </div>
+
+        <div id="rsa-status" class="status"></div>
+      </div>
+    </section>
+
+    <!-- ======================== -->
+    <!--   ENCODING / DECODING    -->
+    <!-- ======================== -->
+    <section id="encoding" class="tab-content">
+      <div class="card">
+        <h2>📝 Encoding / Decoding</h2>
+        <p class="description">
+          Encoding converts data into a specific format. It is <strong>not encryption</strong> — it is reversible without a key.
+        </p>
+
+        <div class="form-group">
+          <label>Technique:</label>
+          <select id="enc-algo">
+            <option value="base64">Base64</option>
+            <option value="hex">Hex (Hexadecimal)</option>
+            <option value="url">URL Encoding</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Input Text:</label>
+          <textarea id="enc-input" placeholder="Enter text to encode or decode..."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-encrypt" onclick="encodeText()">🔡 Encode</button>
+          <button class="btn-decrypt" onclick="decodeText()">🔤 Decode</button>
+          <button class="btn-clear" onclick="clearSection('enc')">✖ Clear</button>
+        </div>
+
+        <div class="form-group">
+          <label>Output:</label>
+          <textarea id="enc-output" readonly placeholder="Result will appear here..."></textarea>
+          <button class="btn-copy" onclick="copyOutput('enc-output')">📋 Copy Output</button>
+        </div>
+
+        <div id="enc-status" class="status"></div>
+      </div>
+    </section>
+
+    <!-- ======================== -->
+    <!--        HASHING           -->
+    <!-- ======================== -->
+    <section id="hashing" class="tab-content">
+      <div class="card">
+        <h2>🔒 Hashing</h2>
+        <p class="description">
+          Hashing is a <strong>one-way</strong> function. You cannot reverse a hash back to the original text.
+        </p>
+
+        <div class="form-group">
+          <label>Algorithm:</label>
+          <select id="hash-algo" onchange="toggleSaltField()">
+            <option value="SHA256">SHA-256</option>
+            <option value="SHA512">SHA-512</option>
+            <option value="SALTED">Salted Hashing (SHA-256 + Salt)</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="salt-group" style="display:none;">
+          <label>Salt:</label>
+          <div class="input-row">
+            <input type="text" id="hash-salt" placeholder="Enter salt value..." />
+            <button class="btn-secondary" onclick="generateSalt()">Generate Salt</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Input Text:</label>
+          <textarea id="hash-input" placeholder="Enter text to hash..."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-encrypt" onclick="hashText()">🔒 Hash</button>
+          <button class="btn-clear" onclick="clearSection('hash')">✖ Clear</button>
+        </div>
+
+        <div class="form-group">
+          <label>Hash Output:</label>
+          <textarea id="hash-output" readonly placeholder="Hash will appear here..."></textarea>
+          <button class="btn-copy" onclick="copyOutput('hash-output')">📋 Copy Output</button>
+        </div>
+
+        <div id="hash-status" class="status"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>🔐 Crypto Toolkit — Cryptography Project 2025</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
